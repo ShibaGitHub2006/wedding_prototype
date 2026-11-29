@@ -1,0 +1,52 @@
+
+
+mongodb user id (wedding) :- wedding_admin
+password :- weddingShiba
+
+database url :-mongodb+srv://wedding_admin:weddingShiba@cluster0.75fukpz.mongodb.net/wedding_prototype?retryWrites=true&w=majority
+
+login credentials :-
+
+------------------------------------------------------------
+Admin            | admin@wedding.com      | password123
+Event Organizer  | organizer@wedding.com  | password123
+Guest            | guest@wedding.com      | password123
+Vendor           | vendor@wedding.com     | password123
+------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮⋮

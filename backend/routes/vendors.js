@@ -1,0 +1,125 @@
+const express = require('express');
+const Vendor = require('../models/Vendor');
+const Payment = require('../models/Payment');
+const { authenticate, authorizeRoles } = require('../middleware/auth');
+
+const router = express.Router();
+const VALID_STATUSES = ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+router.get('/', authenticate, authorizeRoles('Event Organizer', 'Vendor'), async (req, res) => {
+  try {
+    if (req.user.role === 'Vendor') {
+      const matchers = [];
+      if (req.user.email) {
+        matchers.push({ contactDetails: { $regex: `^${escapeRegex(req.user.email)}$`, $options: 'i' } });
+      }
+      if (req.user.phone) {
+        matchers.push({ contactDetails: { $regex: `^${escapeRegex(req.user.phone)}$`, $options: 'i' } });
+      }
+
+      const vendors = matchers.length
+        ? await Vendor.find({ $or: matchers }).sort({ createdAt: -1 })
+        : [];
+      const vendorIds = vendors.map((v) => v._id);
+      const payments = vendorIds.length
+        ? await Payment.find({ vendorId: { $in: vendorIds } })
+            .populate('weddingId', 'weddingName')
+            .populate('vendorId', 'vendorName')
+            .sort({ createdAt: -1 })
+        : [];
+
+      return res.json({ vendors, payments });
+    }
+
+    const vendors = await Vendor.find().sort({ createdAt: -1 });
+    return res.json({ vendors, payments: [] });
+  } catch (err) {
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.post('/', authenticate, authorizeRoles('Event Organizer'), async (req, res) => {
+  try {
+    const { vendorName, serviceType, contactDetails, charges, status } = req.body;
+    const parsedCharges = Number(charges);
+    const finalStatus = status || 'Pending';
+
+    if (
+      !vendorName ||
+      !String(vendorName).trim() ||
+      !serviceType ||
+      !String(serviceType).trim() ||
+      !contactDetails ||
+      !String(contactDetails).trim() ||
+      Number.isNaN(parsedCharges) ||
+      parsedCharges < 0 ||
+      !VALID_STATUSES.includes(finalStatus)
+    ) {
+      return res.status(400).json({ error: 'Invalid vendor details' });
+    }
+
+    const vendor = await Vendor.create({
+      vendorName: String(vendorName).trim(),
+      serviceType: String(serviceType).trim(),
+      contactDetails: String(contactDetails).trim(),
+      charges: parsedCharges,
+      status: finalStatus
+    });
+
+    return res.status(201).json(vendor);
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ error: 'Vendor already exists' });
+    }
+    return res.status(400).json({ error: 'Invalid vendor details' });
+  }
+});
+
+router.put('/:id', authenticate, authorizeRoles('Event Organizer'), async (req, res) => {
+  try {
+    const { vendorName, serviceType, contactDetails, charges, status } = req.body;
+    const parsedCharges = Number(charges);
+
+    if (
+      !vendorName ||
+      !String(vendorName).trim() ||
+      !serviceType ||
+      !String(serviceType).trim() ||
+      !contactDetails ||
+      !String(contactDetails).trim() ||
+      Number.isNaN(parsedCharges) ||
+      parsedCharges < 0 ||
+      !VALID_STATUSES.includes(status)
+    ) {
+      return res.status(400).json({ error: 'Invalid vendor details' });
+    }
+
+    const updated = await Vendor.findByIdAndUpdate(
+      req.params.id,
+      {
+        vendorName: String(vendorName).trim(),
+        serviceType: String(serviceType).trim(),
+        contactDetails: String(contactDetails).trim(),
+        charges: parsedCharges,
+        status
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ error: 'Vendor not found' });
+    }
+    return res.json(updated);
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ error: 'Vendor already exists' });
+    }
+    return res.status(400).json({ error: 'Invalid vendor details' });
+  }
+});
+
+module.exports = router;
