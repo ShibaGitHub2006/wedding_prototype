@@ -24,42 +24,65 @@ export default function VendorStatusTab() {
           <table className="jtable">
             <thead>
               <tr>
+                <th>Wedding</th>
                 <th>Vendor Name</th>
                 <th>Service Type</th>
-                <th>Contact Details</th>
-                <th>Charges</th>
+                <th>Total Charges</th>
+                <th>Amount Received</th>
+                <th>Due Amount</th>
                 <th>Vendor Status</th>
               </tr>
             </thead>
             <tbody>
               {vendors.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="empty-cell">
+                  <td colSpan="7" className="empty-cell">
                     No vendor records matched your email or phone.
                   </td>
                 </tr>
               ) : (
-                vendors.map((v) => (
-                  <tr key={v._id}>
-                    <td>{v.vendorName}</td>
-                    <td>{v.serviceType}</td>
-                    <td>{v.contactDetails}</td>
-                    <td>{Number(v.charges).toLocaleString()}</td>
-                    <td>
-                      <span
-                        className={`status-pill ${
-                          v.status === 'Confirmed' || v.status === 'Completed'
-                            ? 'status-success'
-                            : v.status === 'Cancelled'
-                            ? 'status-error'
-                            : 'status-warning'
-                        }`}
-                      >
-                        {v.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))
+                vendors.map((v) => {
+                  const totalCharges = Number(v.charges || 0);
+                  const amountReceived = Number(v.amountReceived || 0);
+                  const dueAmount =
+                    v.dueAmount !== undefined
+                      ? Number(v.dueAmount)
+                      : Math.max(0, totalCharges - amountReceived);
+                  const dueClass =
+                    dueAmount === 0
+                      ? 'status-success'
+                      : amountReceived > 0
+                      ? 'status-warning'
+                      : 'status-error';
+
+                  return (
+                    <tr key={v._id}>
+                      <td>{v.weddingId?.weddingName || '-'}</td>
+                      <td>{v.vendorName}</td>
+                      <td>{v.serviceType}</td>
+                      <td>{totalCharges.toLocaleString()}</td>
+                      <td>{amountReceived.toLocaleString()}</td>
+                      <td>
+                        <span className={`status-pill ${dueClass}`}>
+                          {dueAmount === 0 ? '0 (Paid)' : dueAmount.toLocaleString()}
+                        </span>
+                      </td>
+                      <td>
+                        <span
+                          className={`status-pill ${
+                            v.status === 'Confirmed' || v.status === 'Completed'
+                              ? 'status-success'
+                              : v.status === 'Cancelled'
+                              ? 'status-error'
+                              : 'status-warning'
+                          }`}
+                        >
+                          {v.status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

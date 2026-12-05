@@ -72,7 +72,28 @@ router.get('/', authenticate, authorizeRoles('Event Organizer', 'Vendor'), async
             .sort({ createdAt: -1 })
         : [];
 
-      return res.json({ vendors, payments });
+      const vendorsWithBalances = vendors.map((v) => {
+        const vendorIdStr = String(v._id);
+        const vendorWeddingIdStr = v.weddingId ? String(v.weddingId._id || v.weddingId) : null;
+        const amountReceived = payments
+          .filter((p) => {
+            const pVendorId = p.vendorId ? String(p.vendorId._id || p.vendorId) : null;
+            const pWeddingId = p.weddingId ? String(p.weddingId._id || p.weddingId) : null;
+            if (pVendorId !== vendorIdStr) return false;
+            if (vendorWeddingIdStr && pWeddingId && pWeddingId !== vendorWeddingIdStr) return false;
+            return true;
+          })
+          .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+        const dueAmount = Math.max(0, Number(v.charges || 0) - amountReceived);
+        return {
+          ...v.toObject(),
+          amountReceived,
+          dueAmount
+        };
+      });
+
+      return res.json({ vendors: vendorsWithBalances, payments });
     }
 
     const filter = req.query.weddingId ? { weddingId: req.query.weddingId } : {};
