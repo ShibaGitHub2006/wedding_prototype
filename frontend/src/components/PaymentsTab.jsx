@@ -101,7 +101,11 @@ export default function PaymentsTab() {
     }
 
     vendors
-      .filter((v) => v.status !== 'Cancelled')
+      .filter(
+        (v) =>
+          v.status !== 'Cancelled' &&
+          (v.weddingId?._id || v.weddingId) === weddingId
+      )
       .forEach((v) => {
         const paidToVendor = weddingPayments
           .filter((p) => (p.vendorId?._id || p.vendorId) === v._id)

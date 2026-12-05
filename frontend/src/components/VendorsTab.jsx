@@ -5,7 +5,9 @@ const STATUSES = ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
 
 export default function VendorsTab() {
   const [vendors, setVendors] = useState([]);
+  const [weddings, setWeddings] = useState([]);
   const [editingId, setEditingId] = useState(null);
+  const [weddingId, setWeddingId] = useState('');
   const [vendorName, setVendorName] = useState('');
   const [serviceType, setServiceType] = useState('');
   const [contactDetails, setContactDetails] = useState('');
@@ -13,17 +15,24 @@ export default function VendorsTab() {
   const [vendorStatus, setVendorStatus] = useState('Pending');
   const [status, setStatus] = useState(null);
 
-  async function loadVendors() {
+  async function loadData() {
     try {
-      const data = await apiRequest('/vendors');
-      setVendors(data.vendors || []);
+      const [vData, wData] = await Promise.all([
+        apiRequest('/vendors'),
+        apiRequest('/weddings')
+      ]);
+      setVendors(vData.vendors || []);
+      setWeddings(wData || []);
+      if (!weddingId && wData.length > 0) {
+        setWeddingId(wData[0]._id);
+      }
     } catch (err) {
       setStatus({ type: 'error', text: err.message });
     }
   }
 
   useEffect(() => {
-    loadVendors();
+    loadData();
   }, []);
 
   function resetForm() {
@@ -33,6 +42,9 @@ export default function VendorsTab() {
     setContactDetails('');
     setCharges('');
     setVendorStatus('Pending');
+    if (weddings.length > 0) {
+      setWeddingId(weddings[0]._id);
+    }
   }
 
   async function handleSubmit(e) {
@@ -40,6 +52,7 @@ export default function VendorsTab() {
     setStatus(null);
     try {
       const payload = {
+        weddingId,
         vendorName,
         serviceType,
         contactDetails,
@@ -60,7 +73,7 @@ export default function VendorsTab() {
         setStatus({ type: 'success', text: 'Vendor added successfully.' });
       }
       resetForm();
-      await loadVendors();
+      await loadData();
     } catch (err) {
       setStatus({ type: 'error', text: err.message });
     }
@@ -68,6 +81,7 @@ export default function VendorsTab() {
 
   function handleEdit(v) {
     setEditingId(v._id);
+    setWeddingId(v.weddingId?._id || v.weddingId || '');
     setVendorName(v.vendorName);
     setServiceType(v.serviceType);
     setContactDetails(v.contactDetails);
@@ -82,6 +96,23 @@ export default function VendorsTab() {
         <h3 className="panel-title">{editingId ? 'Update Vendor' : 'Add Vendor'}</h3>
         <form onSubmit={handleSubmit}>
           <div className="form-grid">
+            <div className="field-row">
+              <label htmlFor="v-wedding">Wedding</label>
+              <select
+                id="v-wedding"
+                value={weddingId}
+                onChange={(e) => setWeddingId(e.target.value)}
+                required
+              >
+                <option value="">-- Select Wedding --</option>
+                {weddings.map((w) => (
+                  <option key={w._id} value={w._id}>
+                    {w.weddingName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="field-row">
               <label htmlFor="v-name">Vendor Name</label>
               <input
@@ -163,6 +194,7 @@ export default function VendorsTab() {
         <table className="jtable">
           <thead>
             <tr>
+              <th>Wedding</th>
               <th>Vendor Name</th>
               <th>Service Type</th>
               <th>Contact Details</th>
@@ -174,13 +206,14 @@ export default function VendorsTab() {
           <tbody>
             {vendors.length === 0 ? (
               <tr>
-                <td colSpan="6" className="empty-cell">
+                <td colSpan="7" className="empty-cell">
                   No vendors found.
                 </td>
               </tr>
             ) : (
               vendors.map((v) => (
                 <tr key={v._id}>
+                  <td>{v.weddingId?.weddingName || '-'}</td>
                   <td>{v.vendorName}</td>
                   <td>{v.serviceType}</td>
                   <td>{v.contactDetails}</td>

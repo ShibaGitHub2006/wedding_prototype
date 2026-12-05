@@ -96,13 +96,15 @@ async function seed() {
     });
   }
 
-  // 2 Vendors (both matching demo Vendor's email or contact)
+  // 2 Vendors (both matching demo Vendor's email or contact, assigned to sample wedding)
   let primaryVendor = await Vendor.findOne({
+    weddingId: wedding._id,
     vendorName: 'Royal Caterers',
     contactDetails: 'vendor@wedding.com'
   });
   if (!primaryVendor) {
     primaryVendor = await Vendor.create({
+      weddingId: wedding._id,
       vendorName: 'Royal Caterers',
       serviceType: 'Catering',
       contactDetails: 'vendor@wedding.com',
@@ -112,11 +114,13 @@ async function seed() {
   }
 
   const secondVendor = await Vendor.findOne({
+    weddingId: wedding._id,
     vendorName: 'Royal Florals',
     contactDetails: 'vendor@wedding.com'
   });
   if (!secondVendor) {
     await Vendor.create({
+      weddingId: wedding._id,
       vendorName: 'Royal Florals',
       serviceType: 'Decoration',
       contactDetails: 'vendor@wedding.com',

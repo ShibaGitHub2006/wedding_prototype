@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const vendorSchema = new mongoose.Schema(
   {
+    weddingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Wedding', required: true },
     vendorName: { type: String, required: true, trim: true },
     serviceType: { type: String, required: true, trim: true },
     contactDetails: { type: String, required: true, trim: true },
@@ -16,6 +17,6 @@ const vendorSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-vendorSchema.index({ vendorName: 1, contactDetails: 1 }, { unique: true });
+vendorSchema.index({ weddingId: 1, vendorName: 1, contactDetails: 1 }, { unique: true });
 
 module.exports = mongoose.model('Vendor', vendorSchema);

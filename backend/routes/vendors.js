@@ -1,5 +1,6 @@
 const express = require('express');
 const Vendor = require('../models/Vendor');
+const Wedding = require('../models/Wedding');
 const Payment = require('../models/Payment');
 const { authenticate, authorizeRoles } = require('../middleware/auth');
 
@@ -8,6 +9,43 @@ const VALID_STATUSES = ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function validateVendorFields(body, fallbackStatus = null) {
+  const { weddingId, vendorName, serviceType, contactDetails, charges, status } = body;
+  const parsedCharges = Number(charges);
+  const finalStatus = status || fallbackStatus;
+
+  if (
+    !weddingId ||
+    !vendorName ||
+    !String(vendorName).trim() ||
+    !serviceType ||
+    !String(serviceType).trim() ||
+    !contactDetails ||
+    !String(contactDetails).trim() ||
+    Number.isNaN(parsedCharges) ||
+    parsedCharges < 0 ||
+    !VALID_STATUSES.includes(finalStatus)
+  ) {
+    return { error: 'Invalid vendor details' };
+  }
+
+  const wedding = await Wedding.findById(weddingId);
+  if (!wedding) {
+    return { error: 'Invalid vendor details' };
+  }
+
+  return {
+    data: {
+      weddingId,
+      vendorName: String(vendorName).trim(),
+      serviceType: String(serviceType).trim(),
+      contactDetails: String(contactDetails).trim(),
+      charges: parsedCharges,
+      status: finalStatus
+    }
+  };
 }
 
 router.get('/', authenticate, authorizeRoles('Event Organizer', 'Vendor'), async (req, res) => {
@@ -22,7 +60,9 @@ router.get('/', authenticate, authorizeRoles('Event Organizer', 'Vendor'), async
       }
 
       const vendors = matchers.length
-        ? await Vendor.find({ $or: matchers }).sort({ createdAt: -1 })
+        ? await Vendor.find({ $or: matchers })
+            .populate('weddingId', 'weddingName')
+            .sort({ createdAt: -1 })
         : [];
       const vendorIds = vendors.map((v) => v._id);
       const payments = vendorIds.length
@@ -35,7 +75,10 @@ router.get('/', authenticate, authorizeRoles('Event Organizer', 'Vendor'), async
       return res.json({ vendors, payments });
     }
 
-    const vendors = await Vendor.find().sort({ createdAt: -1 });
+    const filter = req.query.weddingId ? { weddingId: req.query.weddingId } : {};
+    const vendors = await Vendor.find(filter)
+      .populate('weddingId', 'weddingName')
+      .sort({ createdAt: -1 });
     return res.json({ vendors, payments: [] });
   } catch (err) {
     return res.status(500).json({ error: 'Server error' });
@@ -44,33 +87,14 @@ router.get('/', authenticate, authorizeRoles('Event Organizer', 'Vendor'), async
 
 router.post('/', authenticate, authorizeRoles('Event Organizer'), async (req, res) => {
   try {
-    const { vendorName, serviceType, contactDetails, charges, status } = req.body;
-    const parsedCharges = Number(charges);
-    const finalStatus = status || 'Pending';
-
-    if (
-      !vendorName ||
-      !String(vendorName).trim() ||
-      !serviceType ||
-      !String(serviceType).trim() ||
-      !contactDetails ||
-      !String(contactDetails).trim() ||
-      Number.isNaN(parsedCharges) ||
-      parsedCharges < 0 ||
-      !VALID_STATUSES.includes(finalStatus)
-    ) {
-      return res.status(400).json({ error: 'Invalid vendor details' });
+    const result = await validateVendorFields(req.body, 'Pending');
+    if (result.error) {
+      return res.status(400).json({ error: result.error });
     }
 
-    const vendor = await Vendor.create({
-      vendorName: String(vendorName).trim(),
-      serviceType: String(serviceType).trim(),
-      contactDetails: String(contactDetails).trim(),
-      charges: parsedCharges,
-      status: finalStatus
-    });
-
-    return res.status(201).json(vendor);
+    const vendor = await Vendor.create(result.data);
+    const populated = await vendor.populate('weddingId', 'weddingName');
+    return res.status(201).json(populated);
   } catch (err) {
     if (err.code === 11000) {
       return res.status(400).json({ error: 'Vendor already exists' });
@@ -81,34 +105,15 @@ router.post('/', authenticate, authorizeRoles('Event Organizer'), async (req, re
 
 router.put('/:id', authenticate, authorizeRoles('Event Organizer'), async (req, res) => {
   try {
-    const { vendorName, serviceType, contactDetails, charges, status } = req.body;
-    const parsedCharges = Number(charges);
-
-    if (
-      !vendorName ||
-      !String(vendorName).trim() ||
-      !serviceType ||
-      !String(serviceType).trim() ||
-      !contactDetails ||
-      !String(contactDetails).trim() ||
-      Number.isNaN(parsedCharges) ||
-      parsedCharges < 0 ||
-      !VALID_STATUSES.includes(status)
-    ) {
-      return res.status(400).json({ error: 'Invalid vendor details' });
+    const result = await validateVendorFields(req.body);
+    if (result.error) {
+      return res.status(400).json({ error: result.error });
     }
 
-    const updated = await Vendor.findByIdAndUpdate(
-      req.params.id,
-      {
-        vendorName: String(vendorName).trim(),
-        serviceType: String(serviceType).trim(),
-        contactDetails: String(contactDetails).trim(),
-        charges: parsedCharges,
-        status
-      },
-      { new: true, runValidators: true }
-    );
+    const updated = await Vendor.findByIdAndUpdate(req.params.id, result.data, {
+      new: true,
+      runValidators: true
+    }).populate('weddingId', 'weddingName');
 
     if (!updated) {
       return res.status(404).json({ error: 'Vendor not found' });

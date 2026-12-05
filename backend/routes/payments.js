@@ -76,6 +76,9 @@ router.post('/', authenticate, authorizeRoles('Event Organizer'), async (req, re
       if (!vendor) {
         return res.status(400).json({ error: 'Invalid payment details' });
       }
+      if (String(vendor.weddingId) !== String(weddingId)) {
+        return res.status(400).json({ error: 'Selected vendor does not belong to this wedding.' });
+      }
       const alreadyPaid = existingPayments
         .filter((p) => p.vendorId && p.vendorId.toString() === String(vendorId))
         .reduce((sum, p) => sum + Number(p.amount || 0), 0);
