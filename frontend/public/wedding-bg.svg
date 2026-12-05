@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bgVignette" cx="50%" cy="46%" r="72%">
+      <stop offset="0%" stop-color="#6B0A31"/>
+      <stop offset="52%" stop-color="#4A0420"/>
+      <stop offset="100%" stop-color="#330215"/>
+    </radialGradient>
+
+    <linearGradient id="goldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5DC93"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#B08D57"/>
+    </linearGradient>
+
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF5CC" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#E5C168" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#E5C168" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Reusable Mandala Petal Ring -->
+    <g id="mandalaRing12">
+      <g fill="none" stroke="url(#goldStroke)" stroke-width="1.4">
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(30)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(60)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(90)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(120)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(150)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(180)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(210)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(240)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(270)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(300)"/>
+        <path d="M0,-120 C18,-95 18,-65 0,-45 C-18,-65 -18,-95 0,-120 Z" transform="rotate(330)"/>
+      </g>
+    </g>
+
+    <!-- Reusable Hanging Lantern -->
+    <g id="hangingLantern">
+      <!-- Chain links -->
+      <g fill="none" stroke="url(#goldStroke)" stroke-width="1.6">
+        <line x1="0" y1="0" x2="0" y2="24"/>
+        <ellipse cx="0" cy="34" rx="4" ry="10"/>
+        <line x1="0" y1="44" x2="0" y2="56"/>
+        <ellipse cx="0" cy="66" rx="4" ry="10"/>
+        <line x1="0" y1="76" x2="0" y2="88"/>
+        <ellipse cx="0" cy="98" rx="4" ry="10"/>
+        <line x1="0" y1="108" x2="0" y2="122"/>
+      </g>
+      <!-- Soft lantern glow -->
+      <circle cx="0" cy="205" r="95" fill="url(#lanternGlow)"/>
+      <!-- Lantern dome & cap -->
+      <path d="M-8,132 Q0,118 8,132 Z" fill="url(#goldStroke)"/>
+      <path d="M-26,158 C-26,140 -10,132 0,132 C10,132 26,140 26,158 Z" fill="#D4AF37" stroke="#F5DC93" stroke-width="1.2"/>
+      <rect x="-30" y="158" width="60" height="7" rx="2" fill="#E5C168"/>
+      <!-- Lantern glass body -->
+      <rect x="-24" y="165" width="48" height="72" fill="#FFF2CC" fill-opacity="0.72" stroke="#E5C168" stroke-width="1.8"/>
+      <line x1="-10" y1="165" x2="-10" y2="237" stroke="#D4AF37" stroke-width="1.4"/>
+      <line x1="10" y1="165" x2="10" y2="237" stroke="#D4AF37" stroke-width="1.4"/>
+      <path d="M-24,185 Q0,174 24,185" fill="none" stroke="#D4AF37" stroke-width="1.2"/>
+      <!-- Lantern base -->
+      <rect x="-30" y="237" width="60" height="7" rx="2" fill="#E5C168"/>
+      <path d="M-24,244 C-20,258 -8,264 0,266 C8,264 20,258 24,244 Z" fill="#D4AF37" stroke="#F5DC93" stroke-width="1.2"/>
+      <path d="M-6,266 L0,278 L6,266 Z" fill="#E5C168"/>
+    </g>
+
+    <!-- Floral Vine Cluster -->
+    <g id="floralVine" fill="none" stroke="url(#goldStroke)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0,0 C45,35 75,85 88,150 C98,195 92,250 120,295" stroke-width="2"/>
+      <path d="M25,22 C65,18 105,30 135,55" stroke-width="1.6"/>
+      <path d="M55,65 C95,58 138,75 162,108" stroke-width="1.5"/>
+      <path d="M78,120 C42,135 22,165 18,205" stroke-width="1.5"/>
+      <!-- Leaves & blossoms -->
+      <path d="M135,55 C148,42 162,48 158,62 C145,68 136,64 135,55 Z" fill="#E5C168" fill-opacity="0.35" stroke-width="1.2"/>
+      <path d="M162,108 C178,96 190,104 184,118 C172,122 164,116 162,108 Z" fill="#E5C168" fill-opacity="0.35" stroke-width="1.2"/>
+      <path d="M18,205 C4,218 10,235 24,228 C30,218 26,208 18,205 Z" fill="#E5C168" fill-opacity="0.35" stroke-width="1.2"/>
+      <circle cx="88" cy="150" r="6" fill="#F5DC93" fill-opacity="0.45" stroke-width="1.2"/>
+      <circle cx="55" cy="65" r="5" fill="#F5DC93" fill-opacity="0.45" stroke-width="1.2"/>
+      <circle cx="120" cy="295" r="5" fill="#F5DC93" fill-opacity="0.45" stroke-width="1.2"/>
+    </g>
+
+    <!-- Bottom Corner Lotus Ornament -->
+    <g id="cornerLotus" fill="none" stroke="url(#goldStroke)" stroke-width="1.4">
+      <path d="M0,0 C-12,-24 -8,-42 0,-52 C8,-42 12,-24 0,0 Z" fill="#F5DC93" fill-opacity="0.42"/>
+      <path d="M0,0 C-24,-18 -30,-34 -24,-44 C-12,-38 -4,-22 0,0 Z" fill="#E5C168" fill-opacity="0.32"/>
+      <path d="M0,0 C24,-18 30,-34 24,-44 C12,-38 4,-22 0,0 Z" fill="#E5C168" fill-opacity="0.32"/>
+      <circle cx="-42" cy="-12" r="4" fill="#F5DC93" fill-opacity="0.45"/>
+      <circle cx="-58" cy="-8" r="3" fill="#F5DC93" fill-opacity="0.4"/>
+      <circle cx="42" cy="-12" r="4" fill="#F5DC93" fill-opacity="0.45"/>
+      <circle cx="58" cy="-8" r="3" fill="#F5DC93" fill-opacity="0.4"/>
+    </g>
+  </defs>
+
+  <!-- Base Royal Maroon Backdrop -->
+  <rect width="1920" height="1080" fill="url(#bgVignette)"/>
+
+  <!-- Subtle Centered Golden Mandala Watermark -->
+  <g transform="translate(960, 540)" opacity="0.12">
+    <circle cx="0" cy="0" r="340" fill="none" stroke="url(#goldStroke)" stroke-width="1.5" stroke-dasharray="6 8"/>
+    <circle cx="0" cy="0" r="285" fill="none" stroke="url(#goldStroke)" stroke-width="1.2"/>
+    <circle cx="0" cy="0" r="210" fill="none" stroke="url(#goldStroke)" stroke-width="1.4"/>
+    <circle cx="0" cy="0" r="95" fill="none" stroke="url(#goldStroke)" stroke-width="1.2"/>
+    <use href="#mandalaRing12" transform="scale(2.5)"/>
+    <use href="#mandalaRing12" transform="scale(1.6) rotate(15)"/>
+    <use href="#mandalaRing12" transform="scale(0.85)"/>
+  </g>
+
+  <!-- Subtle Outer Scalloped Arch Framing -->
+  <path d="M180,1080 L180,260 Q180,190 250,175 Q310,115 390,120 Q470,70 560,90 Q740,45 960,24 Q1180,45 1360,90 Q1450,70 1530,120 Q1610,115 1670,175 Q1740,190 1740,260 L1740,1080"
+        fill="none" stroke="#F5DC93" stroke-width="2" stroke-opacity="0.18"/>
+
+  <!-- Top & Side Floral Vine Filigree -->
+  <g opacity="0.42">
+    <use href="#floralVine" transform="translate(0, 0) scale(1.25)"/>
+    <use href="#floralVine" transform="translate(1920, 0) scale(-1.25, 1.25)"/>
+    <use href="#floralVine" transform="translate(120, 420) scale(0.85) rotate(18)"/>
+    <use href="#floralVine" transform="translate(1800, 420) scale(-0.85, 0.85) rotate(18)"/>
+  </g>
+
+  <!-- Two Slender Golden Hanging Lanterns in Outer Margins -->
+  <use href="#hangingLantern" transform="translate(110, 0) scale(0.95)" opacity="0.88"/>
+  <use href="#hangingLantern" transform="translate(1810, 0) scale(0.85)" opacity="0.88"/>
+
+  <!-- Bottom Edge Corner Lotus & Subtle Half-Mandala -->
+  <g transform="translate(960, 1080)" opacity="0.22">
+    <use href="#mandalaRing12" transform="scale(1.55)"/>
+    <circle cx="0" cy="0" r="145" fill="none" stroke="url(#goldStroke)" stroke-width="1.3"/>
+  </g>
+  <use href="#cornerLotus" transform="translate(110, 1055) scale(1.1)" opacity="0.65"/>
+  <use href="#cornerLotus" transform="translate(1810, 1055) scale(1.1)" opacity="0.65"/>
+</svg>

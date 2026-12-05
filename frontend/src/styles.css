@@ -5,7 +5,12 @@
 body {
   margin: 0;
   padding: 0;
-  background-color: #FAF8F6;
+  background-color: #4A0420;
+  background-image: url('/wedding-bg.svg');
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
   color: #1D1D1F;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   font-size: 14px;
@@ -29,7 +34,7 @@ body {
   border: 1px solid #E8E2DC;
   border-top: 3px solid #B08D57;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
   overflow: hidden;
 }
 
@@ -136,13 +141,11 @@ body {
 }
 
 .top-header {
-  background-color: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: #FFFFFF;
   border: 1px solid #E8E2DC;
   border-top: 2px solid #B08D57;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
   padding: 12px 18px;
   display: flex;
   align-items: center;
@@ -192,6 +195,7 @@ body {
   padding: 4px;
   gap: 4px;
   margin-bottom: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
 }
 
 .tab-btn {
@@ -226,7 +230,7 @@ body {
   border: 1px solid #E8E2DC;
   background-color: #FFFFFF;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
   padding: 18px 20px;
   margin-bottom: 16px;
 }
@@ -459,7 +463,7 @@ body {
   background-color: #FFFFFF;
   border: 1px solid #E8E2DC;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
 }
 
 .jtable {
