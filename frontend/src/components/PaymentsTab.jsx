@@ -3,6 +3,7 @@ import { apiRequest } from '../api';
 
 export default function PaymentsTab() {
   const [payments, setPayments] = useState([]);
+  const [allPayments, setAllPayments] = useState([]);
   const [summary, setSummary] = useState({
     totalBudget: 0,
     totalSpent: 0,
@@ -10,31 +11,38 @@ export default function PaymentsTab() {
   });
   const [weddings, setWeddings] = useState([]);
   const [vendors, setVendors] = useState([]);
+  const [venues, setVenues] = useState([]);
   const [selectedWeddingFilter, setSelectedWeddingFilter] = useState('');
   const [weddingId, setWeddingId] = useState('');
   const [expenseType, setExpenseType] = useState('');
-  const [vendorId, setVendorId] = useState('');
+  const [payee, setPayee] = useState('');
   const [amount, setAmount] = useState('');
   const [paymentDetails, setPaymentDetails] = useState('');
   const [status, setStatus] = useState(null);
 
   async function loadPayments(filterId) {
     const query = filterId ? `?weddingId=${filterId}` : '';
-    const pData = await apiRequest(`/payments${query}`);
-    setPayments(pData.payments || []);
+    const [filteredData, fullData] = await Promise.all([
+      apiRequest(`/payments${query}`),
+      filterId ? apiRequest('/payments') : Promise.resolve(null)
+    ]);
+    setPayments(filteredData.payments || []);
+    setAllPayments((fullData || filteredData).payments || []);
     setSummary(
-      pData.summary || { totalBudget: 0, totalSpent: 0, remainingBudget: 0 }
+      filteredData.summary || { totalBudget: 0, totalSpent: 0, remainingBudget: 0 }
     );
   }
 
   async function loadInitial() {
     try {
-      const [wData, vData] = await Promise.all([
+      const [wData, vData, vnData] = await Promise.all([
         apiRequest('/weddings'),
-        apiRequest('/vendors')
+        apiRequest('/vendors'),
+        apiRequest('/venues')
       ]);
       setWeddings(wData);
       setVendors(vData.vendors || []);
+      setVenues(vnData || []);
       const defaultWeddingId = wData.length > 0 ? wData[0]._id : '';
       setWeddingId(defaultWeddingId);
       setSelectedWeddingFilter(defaultWeddingId);
@@ -52,6 +60,7 @@ export default function PaymentsTab() {
     setSelectedWeddingFilter(nextId);
     if (nextId) {
       setWeddingId(nextId);
+      setPayee('');
     }
     try {
       await loadPayments(nextId);
@@ -60,22 +69,82 @@ export default function PaymentsTab() {
     }
   }
 
+  function handleFormWeddingChange(nextId) {
+    setWeddingId(nextId);
+    setPayee('');
+  }
+
+  // Build unpaid Vendor & Venue options for the currently selected weddingId
+  const selectedWedding = weddings.find((w) => w._id === weddingId);
+  const weddingPayments = allPayments.filter(
+    (p) => (p.weddingId?._id || p.weddingId) === weddingId
+  );
+
+  const payeeOptions = [];
+  if (selectedWedding) {
+    const matchingVenue = venues.find(
+      (vn) =>
+        vn.venueName.trim().toLowerCase() ===
+        (selectedWedding.venue || '').trim().toLowerCase()
+    );
+    if (matchingVenue) {
+      const paidToVenue = weddingPayments
+        .filter((p) => (p.venueId?._id || p.venueId) === matchingVenue._id)
+        .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+      const venueDue = Number(matchingVenue.price) - paidToVenue;
+      if (venueDue > 0) {
+        payeeOptions.push({
+          value: `venue:${matchingVenue._id}`,
+          label: `Venue: ${matchingVenue.venueName} — Remaining: ${venueDue.toLocaleString()}`
+        });
+      }
+    }
+
+    vendors
+      .filter((v) => v.status !== 'Cancelled')
+      .forEach((v) => {
+        const paidToVendor = weddingPayments
+          .filter((p) => (p.vendorId?._id || p.vendorId) === v._id)
+          .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        const vendorDue = Number(v.charges) - paidToVendor;
+        if (vendorDue > 0) {
+          payeeOptions.push({
+            value: `vendor:${v._id}`,
+            label: `${v.vendorName} (${v.serviceType}) — Remaining: ${vendorDue.toLocaleString()}`
+          });
+        }
+      });
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setStatus(null);
+
+    let vendorId = null;
+    let venueId = null;
+    if (payee.startsWith('vendor:')) {
+      vendorId = payee.slice(7);
+    } else if (payee.startsWith('venue:')) {
+      venueId = payee.slice(6);
+    } else {
+      setStatus({ type: 'error', text: 'Please select an unpaid vendor or venue.' });
+      return;
+    }
+
     try {
       await apiRequest('/payments', {
         method: 'POST',
         body: JSON.stringify({
           weddingId,
           expenseType,
-          vendorId: vendorId || null,
+          vendorId,
+          venueId,
           amount: Number(amount),
           paymentDetails
         })
       });
       setExpenseType('');
-      setVendorId('');
+      setPayee('');
       setAmount('');
       setPaymentDetails('');
       setStatus({ type: 'success', text: 'Payment recorded successfully.' });
@@ -96,7 +165,7 @@ export default function PaymentsTab() {
               <select
                 id="p-wedding"
                 value={weddingId}
-                onChange={(e) => setWeddingId(e.target.value)}
+                onChange={(e) => handleFormWeddingChange(e.target.value)}
                 required
               >
                 <option value="">-- Select Wedding --</option>
@@ -120,18 +189,27 @@ export default function PaymentsTab() {
             </div>
 
             <div className="field-row">
-              <label htmlFor="p-vendor">Vendor (Optional)</label>
+              <label htmlFor="p-payee">Payee (Unpaid Vendor / Venue)</label>
               <select
-                id="p-vendor"
-                value={vendorId}
-                onChange={(e) => setVendorId(e.target.value)}
+                id="p-payee"
+                value={payee}
+                onChange={(e) => setPayee(e.target.value)}
+                required
               >
-                <option value="">-- None / General Expense --</option>
-                {vendors.map((v) => (
-                  <option key={v._id} value={v._id}>
-                    {v.vendorName} ({v.serviceType})
+                {payeeOptions.length === 0 ? (
+                  <option value="" disabled>
+                    All vendors and venue are fully paid
                   </option>
-                ))}
+                ) : (
+                  <>
+                    <option value="">-- Select Unpaid Vendor / Venue --</option>
+                    {payeeOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </>
+                )}
               </select>
             </div>
 
@@ -215,7 +293,7 @@ export default function PaymentsTab() {
             <tr>
               <th>Wedding</th>
               <th>Expense Type</th>
-              <th>Vendor</th>
+              <th>Vendor / Payee</th>
               <th>Amount</th>
               <th>Payment Details</th>
             </tr>
@@ -232,7 +310,13 @@ export default function PaymentsTab() {
                 <tr key={p._id}>
                   <td>{p.weddingId?.weddingName || '-'}</td>
                   <td>{p.expenseType}</td>
-                  <td>{p.vendorId?.vendorName || '-'}</td>
+                  <td>
+                    {p.vendorId
+                      ? `${p.vendorId.vendorName} (${p.vendorId.serviceType})`
+                      : p.venueId
+                      ? `Venue: ${p.venueId.venueName}`
+                      : '-'}
+                  </td>
                   <td>{Number(p.amount).toLocaleString()}</td>
                   <td>{p.paymentDetails}</td>
                 </tr>
