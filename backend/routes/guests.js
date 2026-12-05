@@ -1,9 +1,24 @@
 const express = require('express');
 const Guest = require('../models/Guest');
 const Wedding = require('../models/Wedding');
+const User = require('../models/User');
 const { authenticate, authorizeRoles } = require('../middleware/auth');
 
 const router = express.Router();
+
+async function checkGuestRoleConflict(trimmedContact) {
+  const lowerContact = trimmedContact.toLowerCase();
+  const existingUser = await User.findOne({
+    $or: [{ email: lowerContact }, { phone: trimmedContact }]
+  });
+  if (existingUser && existingUser.role !== 'Guest') {
+    if (trimmedContact.includes('@') || existingUser.email === lowerContact) {
+      return `Mail is already registered with another ${existingUser.role}`;
+    }
+    return `Contact is already registered with another ${existingUser.role}`;
+  }
+  return null;
+}
 
 router.get('/', authenticate, authorizeRoles('Event Organizer'), async (req, res) => {
   try {
@@ -39,9 +54,15 @@ router.post('/', authenticate, authorizeRoles('Event Organizer'), async (req, re
       return res.status(400).json({ error: 'Invalid guest details' });
     }
 
+    const trimmedContact = String(contactDetails).trim();
+    const conflictError = await checkGuestRoleConflict(trimmedContact);
+    if (conflictError) {
+      return res.status(400).json({ error: conflictError });
+    }
+
     const guest = await Guest.create({
       guestName: String(guestName).trim(),
-      contactDetails: String(contactDetails).trim(),
+      contactDetails: trimmedContact,
       weddingId,
       numberOfGuests: count
     });
@@ -73,11 +94,17 @@ router.put('/:id', authenticate, authorizeRoles('Event Organizer'), async (req, 
       return res.status(400).json({ error: 'Invalid guest details' });
     }
 
+    const trimmedContact = String(contactDetails).trim();
+    const conflictError = await checkGuestRoleConflict(trimmedContact);
+    if (conflictError) {
+      return res.status(400).json({ error: conflictError });
+    }
+
     const updated = await Guest.findByIdAndUpdate(
       req.params.id,
       {
         guestName: String(guestName).trim(),
-        contactDetails: String(contactDetails).trim(),
+        contactDetails: trimmedContact,
         weddingId,
         numberOfGuests: count
       },
