@@ -16,6 +16,16 @@ export default function AuthForm({ onAuthSuccess }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setStatus(null);
+
+    const trimmedPhone = phone.trim();
+    if (mode === 'register' && !/^\d{10}$/.test(trimmedPhone)) {
+      setStatus({
+        type: 'error',
+        text: 'Invalid phone number: must be exactly 10 digits with no letters or special characters.'
+      });
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -23,7 +33,7 @@ export default function AuthForm({ onAuthSuccess }) {
       const payload =
         mode === 'login'
           ? { email, password }
-          : { name, email, password, phone, role };
+          : { name, email, password, phone: trimmedPhone, role };
 
       const data = await apiRequest(endpoint, {
         method: 'POST',
@@ -112,6 +122,9 @@ export default function AuthForm({ onAuthSuccess }) {
                   <input
                     id="auth-phone"
                     type="text"
+                    inputMode="numeric"
+                    maxLength={10}
+                    placeholder="10-digit phone number"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     required

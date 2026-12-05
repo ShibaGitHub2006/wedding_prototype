@@ -24,25 +24,36 @@ function signToken(user) {
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password, phone, role } = req.body;
+    const normalizedPhone = phone !== undefined && phone !== null ? String(phone).trim() : '';
+
     if (
       !name ||
       !email ||
       !password ||
-      !phone ||
       !role ||
       !String(name).trim() ||
       !String(email).trim() ||
       String(password).length < 4 ||
-      !String(phone).trim() ||
       !VALID_ROLES.includes(role)
     ) {
       return res.status(400).json({ error: 'Invalid input' });
     }
 
+    if (!/^\d{10}$/.test(normalizedPhone)) {
+      return res.status(400).json({
+        error: 'Invalid phone number: must be exactly 10 digits with no letters or special characters.'
+      });
+    }
+
     const normalizedEmail = String(email).trim().toLowerCase();
-    const existing = await User.findOne({ email: normalizedEmail });
-    if (existing) {
+    const existingEmail = await User.findOne({ email: normalizedEmail });
+    if (existingEmail) {
       return res.status(400).json({ error: 'Email already exists' });
+    }
+
+    const existingPhone = await User.findOne({ phone: normalizedPhone });
+    if (existingPhone) {
+      return res.status(400).json({ error: 'Phone number already exists.' });
     }
 
     const hashedPassword = await bcrypt.hash(String(password), 10);
@@ -50,7 +61,7 @@ router.post('/register', async (req, res) => {
       name: String(name).trim(),
       email: normalizedEmail,
       password: hashedPassword,
-      phone: String(phone).trim(),
+      phone: normalizedPhone,
       role
     });
 
@@ -67,6 +78,9 @@ router.post('/register', async (req, res) => {
     });
   } catch (err) {
     if (err.code === 11000) {
+      if (err.keyPattern?.phone || String(err.message).includes('phone')) {
+        return res.status(400).json({ error: 'Phone number already exists.' });
+      }
       return res.status(400).json({ error: 'Email already exists' });
     }
     return res.status(400).json({ error: 'Invalid input' });
