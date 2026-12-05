@@ -39,6 +39,8 @@ router.post('/', authenticate, authorizeRoles('Admin', 'Event Organizer'), async
     }
 
     const trimmedVenue = String(venue).trim();
+    const trimmedDate = String(weddingDate).trim();
+
     const matchedVenue = await Venue.findOne({
       venueName: { $regex: `^${escapeRegex(trimmedVenue)}$`, $options: 'i' }
     });
@@ -46,9 +48,19 @@ router.post('/', authenticate, authorizeRoles('Admin', 'Event Organizer'), async
       return res.status(400).json({ error: 'Venue unavailable' });
     }
 
+    const existingBooking = await Wedding.findOne({
+      weddingDate: trimmedDate,
+      venue: { $regex: `^${escapeRegex(trimmedVenue)}$`, $options: 'i' }
+    });
+    if (existingBooking) {
+      return res.status(400).json({
+        error: 'Venue is already booked for another wedding on this date.'
+      });
+    }
+
     const wedding = await Wedding.create({
       weddingName: String(weddingName).trim(),
-      weddingDate: String(weddingDate).trim(),
+      weddingDate: trimmedDate,
       venue: trimmedVenue,
       description: description ? String(description).trim() : '',
       totalBudget: parsedBudget,
